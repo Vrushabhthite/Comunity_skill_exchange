@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Add Skill{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Add a Skill</h1><p>Share your knowledge with the community</p></div>
+<div class="card" style="max-width:600px;">
+  <div class="card-body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="form-group">
+        <label class="form-label">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+      </div>
+      {% endfor %}
+      <div style="display:flex;gap:1rem;margin-top:1rem;">
+        <button type="submit" class="btn btn-primary">Add Skill</button>
+        <a href="{% url 'skill_list' %}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Feedback for {{ reviewee.username }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Feedback for {{ reviewee.username }}</h1>
+  {% if avg_rating %}<p>Average Rating: <strong>{{ avg_rating }}/5 ⭐</strong></p>{% endif %}
+</div>
+{% if feedbacks %}
+  {% for fb in feedbacks %}
+  <div class="feedback-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;">
+      <a href="{% url 'user_profile' fb.reviewer.username %}" style="color:#4f46e5;font-weight:600;text-decoration:none;">{{ fb.reviewer.username }}</a>
+      <span class="stars">{% for i in fb.get_star_range %}★{% endfor %}</span>
+    </div>
+    <p style="color:#475569;">{{ fb.comment }}</p>
+    <p style="font-size:.8rem;color:#94a3b8;margin-top:.5rem;">{{ fb.created_at|date:"M d, Y" }}</p>
+  </div>
+  {% endfor %}
+{% else %}
+  <div style="text-align:center;padding:3rem;color:#94a3b8;">No feedback yet.</div>
+{% endif %}
+<a href="{% url 'user_profile' reviewee.username %}" class="btn btn-outline" style="margin-top:1rem;">← Back to Profile</a>
+{% endblock %}

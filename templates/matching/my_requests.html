@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}My Requests{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Skill Requests</h1><p>Manage your sent and received requests</p></div>
+
+<h2 style="font-size:1.1rem;font-weight:600;margin-bottom:1rem;">📥 Received Requests</h2>
+<div class="card" style="margin-bottom:2rem;">
+  {% if received %}
+    {% for req in received %}
+    <div class="request-item">
+      <div class="request-info">
+        <h4>{{ req.skill.skill_name }}</h4>
+        <p>From <a href="{% url 'user_profile' req.sender.username %}" style="color:#4f46e5;">{{ req.sender.username }}</a>
+          {% if req.message %} · "{{ req.message|truncatewords:12 }}"{% endif %}
+        </p>
+        <p style="margin-top:.25rem;">{{ req.created_at|date:"M d, Y" }}</p>
+      </div>
+      <div class="request-actions">
+        <span class="badge badge-{{ req.status }}">{{ req.get_status_display }}</span>
+        {% if req.status == 'pending' %}
+          <a href="{% url 'update_request' req.pk 'accept' %}" class="btn btn-success btn-sm">Accept</a>
+          <a href="{% url 'update_request' req.pk 'reject' %}" class="btn btn-danger btn-sm">Reject</a>
+        {% elif req.status == 'accepted' %}
+          <a href="{% url 'update_request' req.pk 'complete' %}" class="btn btn-primary btn-sm">Mark Complete</a>
+          <a href="{% url 'conversation' req.sender.username %}" class="btn btn-outline btn-sm">💬 Chat</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div style="padding:2rem;text-align:center;color:#94a3b8;">No requests received yet.</div>
+  {% endif %}
+</div>
+
+<h2 style="font-size:1.1rem;font-weight:600;margin-bottom:1rem;">📤 Sent Requests</h2>
+<div class="card">
+  {% if sent %}
+    {% for req in sent %}
+    <div class="request-item">
+      <div class="request-info">
+        <h4>{{ req.skill.skill_name }}</h4>
+        <p>To <a href="{% url 'user_profile' req.receiver.username %}" style="color:#4f46e5;">{{ req.receiver.username }}</a></p>
+        <p style="margin-top:.25rem;">{{ req.created_at|date:"M d, Y" }}</p>
+      </div>
+      <div class="request-actions">
+        <span class="badge badge-{{ req.status }}">{{ req.get_status_display }}</span>
+        {% if req.status == 'accepted' %}
+          <a href="{% url 'conversation' req.receiver.username %}" class="btn btn-primary btn-sm">💬 Chat</a>
+          <a href="{% url 'submit_feedback' req.receiver.username %}" class="btn btn-outline btn-sm">⭐ Rate</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div style="padding:2rem;text-align:center;color:#94a3b8;">No requests sent yet. <a href="{% url 'skill_list' %}" style="color:#4f46e5;">Browse skills</a></div>
+  {% endif %}
+</div>
+{% endblock %}

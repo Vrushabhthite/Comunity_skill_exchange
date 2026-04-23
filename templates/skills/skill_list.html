@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Browse Skills{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Browse Skills</h1>
+  <p>Discover skills offered by the community</p>
+</div>
+<div class="search-bar">
+  <form method="get" style="display:flex;gap:.75rem;flex:1;flex-wrap:wrap;">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search skills..." class="form-control">
+    <select name="category" class="form-select" style="width:auto;min-width:160px;">
+      <option value="">All Categories</option>
+      {% for val, label in categories %}
+        <option value="{{ val }}" {% if category == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if query or category %}<a href="{% url 'skill_list' %}" class="btn btn-outline">Clear</a>{% endif %}
+  </form>
+  <a href="{% url 'add_skill' %}" class="btn btn-primary">+ Add Skill</a>
+</div>
+
+{% if skills %}
+<div class="skill-grid">
+  {% for skill in skills %}
+  <div class="skill-card">
+    <span class="skill-card-category">{{ skill.get_category_display }}</span>
+    <h3>{{ skill.skill_name }}</h3>
+    <p>{{ skill.description|truncatewords:20 }}</p>
+    <div class="skill-card-footer">
+      <span class="skill-owner">by <a href="{% url 'user_profile' skill.user.username %}">{{ skill.user.username }}</a></span>
+      <div style="display:flex;gap:.5rem;">
+        {% if user != skill.user %}
+          <a href="{% url 'send_request' skill.pk %}" class="btn btn-primary btn-sm">Request</a>
+        {% else %}
+          <form method="post" action="{% url 'delete_skill' skill.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm" data-confirm="Delete this skill?">Delete</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div style="text-align:center;padding:4rem 2rem;color:#94a3b8;">
+  <p style="font-size:3rem;">🔍</p>
+  <p style="font-size:1.1rem;margin-top:.5rem;">No skills found. <a href="{% url 'add_skill' %}" style="color:#4f46e5;">Add the first one!</a></p>
+</div>
+{% endif %}
+{% endblock %}

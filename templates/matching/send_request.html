@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Send Request{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Request Skill Exchange</h1><p>Send a request to learn this skill</p></div>
+<div class="card" style="max-width:600px;">
+  <div class="card-header">
+    <strong>{{ skill.skill_name }}</strong> by
+    <a href="{% url 'user_profile' skill.user.username %}" style="color:#4f46e5;">{{ skill.user.username }}</a>
+  </div>
+  <div class="card-body">
+    <p style="color:#64748b;margin-bottom:1.5rem;">{{ skill.description }}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="form-group">
+        <label class="form-label">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+      </div>
+      {% endfor %}
+      <div style="display:flex;gap:1rem;margin-top:1rem;">
+        <button type="submit" class="btn btn-primary">Send Request</button>
+        <a href="{% url 'skill_list' %}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}{{ viewed_user.username }}'s Profile{% endblock %}
+{% block content %}
+<div class="card" style="margin-top:1rem;">
+  <div class="profile-header">
+    {% if profile.profile_image %}
+      <img src="{{ profile.profile_image.url }}" alt="Avatar" class="profile-avatar">
+    {% else %}
+      <div class="profile-avatar-placeholder">{{ viewed_user.username.0|upper }}</div>
+    {% endif %}
+    <div class="profile-info">
+      <h2>{{ viewed_user.username }}</h2>
+      {% if profile.location %}<p>📍 {{ profile.location }}</p>{% endif %}
+      {% if avg_rating %}<p>⭐ {{ avg_rating }}/5</p>{% endif %}
+    </div>
+  </div>
+  <div class="card-body">
+    {% if profile.bio %}<p style="margin-bottom:1.5rem;">{{ profile.bio }}</p>{% endif %}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+      <div>
+        <h4 style="font-size:.9rem;font-weight:600;margin-bottom:.5rem;color:#64748b;">SKILLS OFFERED</h4>
+        {% for skill in profile.get_skills_offered_list %}<span class="skill-tag">{{ skill }}</span>{% empty %}<p style="color:#94a3b8;font-size:.9rem;">None listed</p>{% endfor %}
+      </div>
+      <div>
+        <h4 style="font-size:.9rem;font-weight:600;margin-bottom:.5rem;color:#64748b;">SKILLS WANTED</h4>
+        {% for skill in profile.get_skills_wanted_list %}<span class="skill-tag skill-tag-wanted">{{ skill }}</span>{% empty %}<p style="color:#94a3b8;font-size:.9rem;">None listed</p>{% endfor %}
+      </div>
+    </div>
+    {% if user.is_authenticated and user != viewed_user %}
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem;">
+      <a href="{% url 'conversation' viewed_user.username %}" class="btn btn-primary">💬 Message</a>
+      <a href="{% url 'submit_feedback' viewed_user.username %}" class="btn btn-outline">⭐ Leave Feedback</a>
+    </div>
+    {% endif %}
+    {% if feedbacks %}
+    <hr class="divider">
+    <h3 style="font-size:1rem;font-weight:600;margin-bottom:1rem;">Feedback ({{ feedbacks.count }})</h3>
+    {% for fb in feedbacks %}
+      <div class="feedback-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;">
+          <span class="reviewer">{{ fb.reviewer.username }}</span>
+          <span class="stars">{% for i in fb.get_star_range %}★{% endfor %}</span>
+        </div>
+        <p style="font-size:.9rem;color:#64748b;">{{ fb.comment }}</p>
+      </div>
+    {% endfor %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

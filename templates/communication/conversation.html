@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Chat with {{ other_user.username }}{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;">
+  <a href="{% url 'inbox' %}" class="btn btn-outline btn-sm">← Back</a>
+  <h1 style="font-size:1.3rem;font-weight:700;">
+    <a href="{% url 'user_profile' other_user.username %}" style="color:#4f46e5;text-decoration:none;">{{ other_user.username }}</a>
+  </h1>
+</div>
+<div class="card">
+  <div class="chat-wrapper">
+    <div class="chat-messages" id="chatBox">
+      {% for msg in chat %}
+        <div class="msg {% if msg.sender == user %}msg-sent{% else %}msg-recv{% endif %}">
+          {{ msg.message }}
+          <div class="msg-time">{{ msg.timestamp|date:"M d, g:i A" }}</div>
+        </div>
+      {% empty %}
+        <div style="text-align:center;color:#94a3b8;margin:auto;">Start the conversation!</div>
+      {% endfor %}
+    </div>
+    <div style="padding:1rem;border-top:1px solid #e2e8f0;">
+      <form method="post" style="display:flex;gap:.75rem;">
+        {% csrf_token %}
+        {{ form.message }}
+        <button type="submit" class="btn btn-primary" style="flex-shrink:0;">Send</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  const chatBox = document.getElementById('chatBox');
+  if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+</script>
+{% endblock %}
